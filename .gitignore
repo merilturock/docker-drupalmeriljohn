@@ -1,0 +1,29 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Drupal generated files
+/web/sites/default/files/
+/web/sites/default/settings.php
+
+# Database files and backups
+/database/data/
+/database/backups/*
+!/database/backups/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+temp/
