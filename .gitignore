@@ -3,9 +3,14 @@
 .env.*
 !.env.example
 
+# Drupal generated dependencies and core
+/drupal/vendor/
+/drupal/web/core/
+
 # Drupal generated files
-/web/sites/default/files/
-/web/sites/default/settings.php
+/drupal/web/sites/*/files/
+/drupal/web/sites/*/settings.php
+/drupal/web/sites/*/services.yml
 
 # Database files and backups
 /database/data/

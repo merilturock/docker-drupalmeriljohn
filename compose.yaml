@@ -1,0 +1,93 @@
+services:
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    container_name: drupal-nginx
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      php:
+        condition: service_healthy
+    networks:
+      - frontend
+    volumes:
+      - ./drupal:/var/www/html:ro
+    security_opt:
+      - no-new-privileges:true
+
+    restart: unless-stopped
+    init: true
+
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+  php:
+    image: docker-drupalmeril-php:1.0
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: drupal-php
+    depends_on:
+      mariadb:
+       condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    volumes:
+      - ./drupal:/var/www/html
+    security_opt:
+      - no-new-privileges:true
+
+    restart: unless-stopped
+    init: true
+
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 100
+
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/php-healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  mariadb:
+    image: mariadb:11.4
+    container_name: drupal-mariadb
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - database_data:/var/lib/mysql
+    networks:
+      - backend
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: unless-stopped
+    init: true
+
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 100
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  database_data:

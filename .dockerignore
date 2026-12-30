@@ -1,0 +1,15 @@
+.git
+.gitignore
+
+.env
+.env.*
+
+drupal/
+database/
+logs/
+tmp/
+temp/
+
+*.log
+.DS_Store
+Thumbs.db
